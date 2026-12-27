@@ -290,6 +290,7 @@
 #include "nlohmann/json.hpp"
 
 #include "PhysicalPrinterDialog.hpp"
+#include "GenOrcaU1SendDialog.hpp"
 #include "PrintHostDialogs.hpp"
 #include "PlateSettingsDialog.hpp"
 #include "DailyTips.hpp"
@@ -21204,6 +21205,30 @@ void Plater::send_gcode_legacy(int plate_idx, Export3mfProgressFn proFn)
                                                                    std::move(slots),
                                                                    project_filaments,
                                                                    cfg.opt_bool("manual_filament_change"));
+        } else if (U1PrintHostSendDialog::is_u1(*physical_printer_config)) {
+            // GenOrca: the Snapmaker U1's toolhead mapping and pre-print options, as Snapmaker's slicer offers them.
+            std::vector<FilamentInfo> filaments;
+            if (PartPlate* plate = get_partplate_list().get_plate(resolved_plate_idx); plate != nullptr)
+                filaments = plate->get_slice_filaments_info();
+            DynamicPrintConfig       cfg            = wxGetApp().preset_bundle->full_config(); // get_filament_type is not const
+            const auto*              filament_color = dynamic_cast<const ConfigOptionStrings*>(cfg.option("filament_colour"));
+            for (auto& filament : filaments) {
+                if (filament.id < 0)
+                    continue;
+                std::string display_type;
+                try {
+                    filament.type = cfg.get_filament_type(display_type, filament.id);
+                } catch (...) {
+                }
+                if (filament.type.empty())
+                    filament.type = display_type;
+                if (filament_color != nullptr && size_t(filament.id) < filament_color->values.size())
+                    filament.color = filament_color->get_at(size_t(filament.id));
+            }
+            filaments.erase(std::remove_if(filaments.begin(), filaments.end(), [](const FilamentInfo& f) { return f.id < 0; }), filaments.end());
+            pDlg = std::make_unique<U1PrintHostSendDialog>(default_output_file, upload_job.printhost->get_post_upload_actions(), groups,
+                                                           storage_paths, storage_names, config->get_bool("open_device_tab_post_upload"),
+                                                           physical_printer_config->opt_string("print_host"), std::move(filaments));
         } else {
             pDlg = std::make_unique<PrintHostSendDialog>(default_output_file, upload_job.printhost->get_post_upload_actions(), groups,
                                                          storage_paths, storage_names, config->get_bool("open_device_tab_post_upload"));

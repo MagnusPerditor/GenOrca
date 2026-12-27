@@ -246,6 +246,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/GUI_App.cpp
     GUI/GenOrcaSeed.cpp
     GUI/GenOrcaSeed.hpp
+    GUI/GenOrcaU1SendDialog.cpp
+    GUI/GenOrcaU1SendDialog.hpp
     GUI/GUI_App.hpp
     GUI/GUI_AuxiliaryList.cpp
     GUI/GUI_AuxiliaryList.hpp

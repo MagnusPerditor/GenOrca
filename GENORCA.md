@@ -15,9 +15,14 @@ kept as a small set of changes on top of an Orca release tag. Current base: **Or
   `user/default` once per preset set (`PROFILE_SET` in `src/slic3r/GUI/GenOrcaSeed.cpp`), only where a
   preset of that name is missing, so changes made in the app are kept. Pick the Qidi Q1 Pro,
   Snapmaker U1 and Flashforge Adventurer 3 in the first-run wizard so the presets they build on are there.
+- **Snapmaker U1 print options.** For a U1 printer preset that sends through Moonraker, *Upload and Print* shows
+  which toolhead prints each filament (matched to what is loaded, by material and colour) and Auto leveling,
+  Flow calibration and Time-lapse. They go to the printer as Snapmaker's slicer sends them
+  (`SET_PRINT_EXTRUDER_MAP`, `SET_PRINT_USED_EXTRUDERS`, `SET_PRINT_PREFERENCES`) just before the upload.
+  Code: `src/slic3r/GUI/GenOrcaU1SendDialog.cpp`, hooked in `Plater::send_gcode_legacy`.
 - **Window title** says GenOrca.
 
-All of the code is in `src/slic3r/GUI/GenOrcaSeed.cpp`, a few lines in `GUI_App.cpp`, `Plater.cpp`,
+All of the code is in `src/slic3r/GUI/GenOrcaSeed.cpp` and `GenOrcaU1SendDialog.cpp`, a few lines in `GUI_App.cpp`, `Plater.cpp`,
 `libslic3r/utils.cpp`, the CPack block in `CMakeLists.txt`, `version.inc`, and the workflow below.
 
 ## Building
