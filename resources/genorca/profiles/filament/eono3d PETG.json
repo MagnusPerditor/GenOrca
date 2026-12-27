@@ -1,0 +1,36 @@
+{
+	"enable_pressure_advance": [
+		"0"
+	],
+	"filament_extruder_variant": [
+		"Direct Drive Standard"
+	],
+	"filament_retraction_length": [
+		"1.5"
+	],
+	"filament_settings_id": [
+		"eono3d PETG"
+	],
+	"filament_vendor": [
+		"eono3d"
+	],
+	"from": "User",
+	"inherits": "Qidi Generic PETG @Qidi Q1 Pro 0.4 nozzle",
+	"name": "eono3d PETG",
+	"nozzle_temperature": [
+		"235"
+	],
+	"nozzle_temperature_range_high": [
+		"260"
+	],
+	"nozzle_temperature_range_low": [
+		"220"
+	],
+	"textured_plate_temp": [
+		"60"
+	],
+	"textured_plate_temp_initial_layer": [
+		"60"
+	],
+	"version": "2.4.0.6"
+}

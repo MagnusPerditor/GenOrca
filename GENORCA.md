@@ -1,0 +1,41 @@
+# GenOrca
+
+JP's personal build of [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer) (AGPL-3.0, like Orca),
+kept as a small set of changes on top of an Orca release tag. Current base: **Orca v2.5.4**.
+
+## What is different from Orca
+
+- **Runs beside regular Orca.** Its own data folder (`%APPDATA%\GenOrca`), install folder, Start
+  menu entry and uninstall entry, so the two never share settings. Sliced G-code still says
+  OrcaSlicer in its header, so Klipper/Moonraker read the thumbnails and print time as usual.
+- **3D Maker Generators built in.** `resources/genorca/plugins/maker_generators.py` is installed and
+  turned on at start, and again whenever its version changes (removing it keeps it removed until the
+  next version).
+- **JP's presets built in.** `resources/genorca/profiles/{machine,filament,process}` are copied into
+  `user/default` once per preset set (`PROFILE_SET` in `src/slic3r/GUI/GenOrcaSeed.cpp`), only where a
+  preset of that name is missing, so changes made in the app are kept. Pick the Qidi Q1 Pro,
+  Snapmaker U1 and Flashforge Adventurer 3 in the first-run wizard so the presets they build on are there.
+- **Window title** says GenOrca.
+
+All of the code is in `src/slic3r/GUI/GenOrcaSeed.cpp`, a few lines in `GUI_App.cpp`, `Plater.cpp`,
+`libslic3r/utils.cpp`, the CPack block in `CMakeLists.txt`, `version.inc`, and the workflow below.
+
+## Building
+
+Actions > **GenOrca Windows build** > Run workflow. Download the installer or portable folder from
+the finished run's artifacts.
+
+## Moving to a new Orca release
+
+```
+git fetch upstream --tags
+git rebase --onto vX.Y.Z v2.5.4 genorca   # replay the GenOrca commits on the new tag
+```
+Fix any conflicts (usually only the CPack block or the title lines), update the base version above,
+push, and run the build.
+
+## Updating the bundled generators or presets
+
+Copy the new `maker_generators_orca_plugin.py` from the 3DMakerGenerators build to
+`resources/genorca/plugins/maker_generators.py`. For presets, replace the files under
+`resources/genorca/profiles` and bump `PROFILE_SET`.

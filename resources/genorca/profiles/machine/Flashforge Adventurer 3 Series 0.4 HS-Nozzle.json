@@ -1,0 +1,18 @@
+{
+    "from": "User",
+    "host_type": "flashforge",
+    "inherits": "Flashforge Adventurer 3 Series 0.4 Nozzle",
+    "name": "Flashforge Adventurer 3 Series 0.4 HS-Nozzle",
+    "nozzle_type": [
+        "hardened_steel"
+    ],
+    "print_host": "192.168.50.132",
+    "printer_extruder_id": [
+        "1"
+    ],
+    "printer_extruder_variant": [
+        "Direct Drive Standard"
+    ],
+    "printer_settings_id": "Flashforge Adventurer 3 Series 0.4 HS-Nozzle",
+    "version": "2.3.2.60"
+}

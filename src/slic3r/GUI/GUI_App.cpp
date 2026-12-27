@@ -302,6 +302,7 @@ typedef BOOL (WINAPI *LPFN_ISWOW64PROCESS2)(
 
 #endif
 #include <nlohmann/json.hpp>
+#include "GenOrcaSeed.hpp"
 #ifdef _WIN32
 #include <boost/dll/runtime_symbol_info.hpp>
 #include <direct.h>
@@ -2752,7 +2753,8 @@ void GUI_App::init_webview_runtime()
 void GUI_App::init_app_config()
 {
 	// Profiles for the alpha are stored into the PrusaSlicer-alpha directory to not mix with the current release.
-    SetAppName(SLIC3R_APP_KEY);
+    // GenOrca: its own data folder (%APPDATA%\\GenOrca on Windows), so it runs beside a regular Orca install
+    SetAppName("GenOrca");
 //	SetAppName(SLIC3R_APP_KEY "-alpha");
 //  SetAppName(SLIC3R_APP_KEY "-beta");
 //	SetAppDisplayName(SLIC3R_APP_NAME);
@@ -2823,6 +2825,9 @@ void GUI_App::init_app_config()
 #endif
 
     BOOST_LOG_TRIVIAL(info) << boost::format("gui mode, Current OrcaSlicer Version %1% build %2%") % SoftFever_VERSION % build_commit_label;
+
+    // GenOrca: the bundled plugin and presets, before presets and plugins load
+    genorca::seed_bundled_content();
 
     //BBS: remove GCodeViewer as seperate APP logic
 	if (!app_config)

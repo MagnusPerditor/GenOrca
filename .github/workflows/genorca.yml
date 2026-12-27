@@ -1,0 +1,33 @@
+name: GenOrca Windows build
+
+# GenOrca builds only what JP uses: Windows x64. Run it from the Actions tab
+# (Run workflow) or by pushing to the genorca branch. The first run also builds
+# the dependencies (about an hour or two); later runs reuse them from the cache.
+# The installer and the portable folder are attached to the run as artifacts.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - genorca
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+
+concurrency:
+  group: genorca-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build_windows:
+    name: Build GenOrca (Windows x64)
+    permissions:
+      actions: write
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/build_check_cache.yml
+    with:
+      os: windows-latest
+      arch: x64
+      compiler: clang
+    secrets: inherit

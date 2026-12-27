@@ -1,0 +1,30 @@
+{
+	"compatible_printers": [
+		"Qidi Q1 Pro 0.4 nozzle"
+	],
+	"filament_extruder_variant": [
+		"Direct Drive Standard"
+	],
+	"filament_settings_id": [
+		"IEMAI PETG"
+	],
+	"filament_vendor": [
+		"IEMAI"
+	],
+	"from": "User",
+	"inherits": "eSUN PETG @System",
+	"name": "IEMAI PETG",
+	"nozzle_temperature_range_high": [
+		"260"
+	],
+	"nozzle_temperature_range_low": [
+		"220"
+	],
+	"textured_plate_temp": [
+		"70"
+	],
+	"textured_plate_temp_initial_layer": [
+		"70"
+	],
+	"version": "2.4.0.3"
+}

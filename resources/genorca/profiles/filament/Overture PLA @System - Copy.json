@@ -1,0 +1,24 @@
+{
+    "default_filament_colour": [
+        "#000000"
+    ],
+    "filament_extruder_variant": [
+        "Direct Drive Standard"
+    ],
+    "filament_flow_ratio": [
+        "0.99"
+    ],
+    "filament_max_volumetric_speed": [
+        "6.94"
+    ],
+    "filament_settings_id": [
+        "Overture PLA @System - Copy"
+    ],
+    "from": "User",
+    "inherits": "Overture PLA @System",
+    "name": "Overture PLA @System - Copy",
+    "slow_down_min_speed": [
+        "20"
+    ],
+    "version": "2.3.1.10"
+}

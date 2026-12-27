@@ -1,0 +1,24 @@
+{
+	"compatible_printers": [
+		"Snapmaker U1 (0.4 nozzle)"
+	],
+	"filament_extruder_variant": [
+		"Direct Drive Standard"
+	],
+	"filament_max_volumetric_speed": [
+		"16"
+	],
+	"filament_settings_id": [
+		"Overture Matte PLA @System - Copy"
+	],
+	"from": "User",
+	"inherits": "Overture Matte PLA @System",
+	"name": "Overture Matte PLA @System - Copy",
+	"textured_plate_temp": [
+		"65"
+	],
+	"textured_plate_temp_initial_layer": [
+		"65"
+	],
+	"version": "2.4.0.26"
+}

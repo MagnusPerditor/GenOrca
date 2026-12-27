@@ -1,0 +1,33 @@
+{
+	"filament_extruder_variant": [
+		"Direct Drive Standard"
+	],
+	"filament_retraction_length": [
+		"1.5"
+	],
+	"filament_settings_id": [
+		"YUGMCOCE PETG New"
+	],
+	"filament_vendor": [
+		"YUGMCOCE"
+	],
+	"from": "User",
+	"inherits": "Qidi Generic PETG @Qidi Q1 Pro 0.4 nozzle",
+	"name": "YUGMCOCE PETG New",
+	"nozzle_temperature": [
+		"240"
+	],
+	"nozzle_temperature_initial_layer": [
+		"245"
+	],
+	"pressure_advance": [
+		"0.042"
+	],
+	"textured_plate_temp": [
+		"70"
+	],
+	"textured_plate_temp_initial_layer": [
+		"70"
+	],
+	"version": "2.4.0.6"
+}

@@ -1,0 +1,21 @@
+{
+	"compatible_printers": [
+		"Qidi Q1 Pro 0.4 nozzle"
+	],
+	"filament_extruder_variant": [
+		"Direct Drive Standard"
+	],
+	"filament_settings_id": [
+		"SUNLU PETG Glow"
+	],
+	"from": "User",
+	"hot_plate_temp": [
+		"70"
+	],
+	"hot_plate_temp_initial_layer": [
+		"70"
+	],
+	"inherits": "SUNLU PETG @System",
+	"name": "SUNLU PETG Glow",
+	"version": "2.4.0.2"
+}

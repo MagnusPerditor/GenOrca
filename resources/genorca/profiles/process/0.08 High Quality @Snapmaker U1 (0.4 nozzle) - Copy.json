@@ -1,0 +1,42 @@
+{
+	"bottom_shell_layers": "4",
+	"flush_into_infill": "1",
+	"from": "User",
+	"inherits": "0.08 High Quality @Snapmaker U1 (0.4 nozzle)",
+	"layer_height": "0.16",
+	"mmu_segmented_region_max_width": "1.5",
+	"name": "0.08 High Quality @Snapmaker U1 (0.4 nozzle) - Copy",
+	"plugins": [
+		"Set & Send;5ff7e03e-bb1e-4bba-9c19-43ab523801e7;U1 print setup"
+	],
+	"prime_tower_brim_width": "8",
+	"print_extruder_id": [
+		"1",
+		"1",
+		"2",
+		"2",
+		"3",
+		"3",
+		"4",
+		"4"
+	],
+	"print_extruder_variant": [
+		"Direct Drive Standard",
+		"Direct Drive High Flow",
+		"Direct Drive Standard",
+		"Direct Drive High Flow",
+		"Direct Drive Standard",
+		"Direct Drive High Flow",
+		"Direct Drive Standard",
+		"Direct Drive High Flow"
+	],
+	"print_settings_id": "0.08 High Quality @Snapmaker U1 (0.4 nozzle) - Copy",
+	"seam_position": "random",
+	"slicing_pipeline_plugin": [
+		"U1 print setup"
+	],
+	"top_shell_layers": "6",
+	"version": "2.4.0.17",
+	"wall_loops": "3",
+	"wipe_tower_wall_type": "cone"
+}

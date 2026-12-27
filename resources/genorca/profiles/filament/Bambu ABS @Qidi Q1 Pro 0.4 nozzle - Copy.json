@@ -1,0 +1,24 @@
+{
+    "chamber_temperature": [
+        "50"
+    ],
+    "filament_extruder_variant": [
+        "Direct Drive Standard"
+    ],
+    "filament_settings_id": [
+        "Bambu ABS @Qidi Q1 Pro 0.4 nozzle - Copy"
+    ],
+    "from": "User",
+    "inherits": "Bambu ABS @Qidi Q1 Pro 0.4 nozzle",
+    "name": "Bambu ABS @Qidi Q1 Pro 0.4 nozzle - Copy",
+    "nozzle_temperature": [
+        "240"
+    ],
+    "nozzle_temperature_initial_layer": [
+        "240"
+    ],
+    "reduce_fan_stop_start_freq": [
+        "0"
+    ],
+    "version": "2.3.2.60"
+}

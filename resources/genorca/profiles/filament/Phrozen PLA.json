@@ -1,0 +1,33 @@
+{
+	"default_filament_colour": [
+		"#000000"
+	],
+	"filament_extruder_variant": [
+		"Direct Drive Standard"
+	],
+	"filament_max_volumetric_speed": [
+		"25.7"
+	],
+	"filament_retraction_speed": [
+		"35"
+	],
+	"filament_settings_id": [
+		"Phrozen PLA"
+	],
+	"from": "User",
+	"hot_plate_temp_initial_layer": [
+		"50"
+	],
+	"inherits": "eSUN PLA+ @System",
+	"name": "Phrozen PLA",
+	"nozzle_temperature": [
+		"210"
+	],
+	"nozzle_temperature_initial_layer": [
+		"210"
+	],
+	"slow_down_layer_time": [
+		"0"
+	],
+	"version": "2.3.2.60"
+}

@@ -1,0 +1,23 @@
+{
+	"additional_cooling_fan_speed": [
+		"0",
+		"100"
+	],
+	"cool_plate_temp": [
+		"55"
+	],
+	"cool_plate_temp_initial_layer": [
+		"55"
+	],
+	"filament_extruder_variant": [
+		"Direct Drive Standard",
+		"Direct Drive High Flow"
+	],
+	"filament_settings_id": [
+		"Snapmaker PLA Matte @U1 - Copy"
+	],
+	"from": "User",
+	"inherits": "Snapmaker PLA Matte @U1",
+	"name": "Snapmaker PLA Matte @U1 - Copy",
+	"version": "2.4.0.22"
+}

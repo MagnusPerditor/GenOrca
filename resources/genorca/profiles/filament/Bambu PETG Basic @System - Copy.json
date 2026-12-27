@@ -1,0 +1,18 @@
+{
+    "compatible_printers": [
+        "Flashforge Adventurer 3 Series 0.4 Nozzle"
+    ],
+    "default_filament_colour": [
+        "#000000"
+    ],
+    "filament_extruder_variant": [
+        "Direct Drive Standard"
+    ],
+    "filament_settings_id": [
+        "Bambu PETG Basic @System - Copy"
+    ],
+    "from": "User",
+    "inherits": "Bambu PETG Basic @System",
+    "name": "Bambu PETG Basic @System - Copy",
+    "version": "2.3.2.60"
+}
