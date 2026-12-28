@@ -29,7 +29,9 @@ kept as a small set of changes on top of an Orca release tag. Current base: **Or
   height bands. Each region gets a filament and becomes its own part, cut straight down through the model or only
   to a set depth below its top, so the colour goes all the way through instead of the thin skin painting gives.
   Optionally, Claude suggests the filaments from a description in words (Anthropic API key, kept in GenOrca's
-  settings; it gets a top-view picture of the numbered regions and their sizes and heights).
+  settings; it gets a top-view picture of the numbered regions and their sizes and heights). Without a key,
+  Copy for Claude / Copy picture put the same question on the clipboard for a Claude chat, and Paste answer reads
+  the reply back.
   Code: `src/slic3r/GUI/GenOrcaRegions.cpp` (regions and cutting) and `GenOrcaColorByRegion.cpp` (dialog, Claude).
 - **Window title** says GenOrca.
 

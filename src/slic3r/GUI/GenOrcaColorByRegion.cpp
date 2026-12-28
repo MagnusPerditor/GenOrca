@@ -20,6 +20,8 @@
 #include <wx/busyinfo.h>
 #include <wx/button.h>
 #include <wx/choice.h>
+#include <wx/clipbrd.h>
+#include <wx/dataobj.h>
 #include <wx/dcbuffer.h>
 #include <wx/dcmemory.h>
 #include <wx/dialog.h>
@@ -99,6 +101,11 @@ private:
     std::vector<RegionChoice> choices() const;
     void apply();
     void ask_claude();
+    void copy_for_claude();
+    void paste_answer();
+    std::string build_prompt(const std::string& wish) const;
+    void use_answer(const std::string& text, const wxString& who);
+    void note(const wxString& text);
     std::string map_png_base64() const;
     bool ensure_api_key(std::string& key);
 
@@ -183,6 +190,34 @@ ColorByRegionDialog::ColorByRegionDialog(wxWindow* parent, int obj_idx, int vol_
     claude_row->Add(ask);
     claude_row->Add(key, 0, wxLEFT, em / 2);
     claude_box->Add(claude_row, 0, wxALL, em / 3);
+    // Without an API key: copy the question into a Claude chat, then paste Claude's answer back.
+    auto* chat_hint = new wxStaticText(claude_box->GetStaticBox(), wxID_ANY,
+                                       _L("No API key? Copy for Claude, paste it into a Claude chat (add the picture too), then copy Claude's reply and press Paste answer."));
+    chat_hint->Wrap(40 * em);
+    claude_box->Add(chat_hint, 0, wxALL, em / 3);
+    auto* chat_row   = new wxBoxSizer(wxHORIZONTAL);
+    auto* copy_text  = new wxButton(claude_box->GetStaticBox(), wxID_ANY, _L("Copy for Claude"));
+    auto* copy_pic   = new wxButton(claude_box->GetStaticBox(), wxID_ANY, _L("Copy picture"));
+    auto* paste      = new wxButton(claude_box->GetStaticBox(), wxID_ANY, _L("Paste answer"));
+    chat_row->Add(copy_text);
+    chat_row->Add(copy_pic, 0, wxLEFT, em / 2);
+    chat_row->Add(paste, 0, wxLEFT, em / 2);
+    claude_box->Add(chat_row, 0, wxALL, em / 3);
+    copy_text->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { copy_for_claude(); });
+    copy_pic->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+        wxBitmap bmp(768, 768, 24);
+        {
+            wxMemoryDC dc(bmp);
+            draw_map(dc, wxSize(768, 768), true);
+            dc.SelectObject(wxNullBitmap);
+        }
+        if (wxTheClipboard->Open()) {
+            wxTheClipboard->SetData(new wxBitmapDataObject(bmp));
+            wxTheClipboard->Close();
+            note(_L("Picture copied. Paste it into the Claude chat too."));
+        }
+    });
+    paste->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { paste_answer(); });
     m_claude_note = new wxStaticText(claude_box->GetStaticBox(), wxID_ANY, wxEmptyString);
     claude_box->Add(m_claude_note, 0, wxEXPAND | wxALL, em / 3);
     right->Add(claude_box, 0, wxEXPAND | wxTOP, em);
@@ -387,17 +422,8 @@ bool ColorByRegionDialog::ensure_api_key(std::string& key)
     return true;
 }
 
-void ColorByRegionDialog::ask_claude()
+std::string ColorByRegionDialog::build_prompt(const std::string& wish) const
 {
-    const std::string wish = m_prompt->GetValue().ToUTF8().data();
-    if (wish.empty()) {
-        m_claude_note->SetLabel(_L("Describe the colours you want first."));
-        return;
-    }
-    std::string key;
-    if (!ensure_api_key(key))
-        return;
-
     nlohmann::json regions = nlohmann::json::array();
     for (const Region& r : m_regions) {
         const char* kind = r.kind == Region::Kind::Top ? "flat top" : r.kind == Region::Kind::Slope ? "sloped top" :
@@ -413,20 +439,97 @@ void ColorByRegionDialog::ask_claude()
 
     std::ostringstream prompt;
     prompt << "You are helping colour a 3D print in a slicer. The model \"" << object_name
-           << "\" has been split into regions by its shape. The picture shows them seen from above, each with its number "
-              "(regions that are higher are drawn over lower ones). Heights are in mm above the print bed.\n\n"
+           << "\" has been split into regions by its shape. The picture (if attached) shows them seen from above, each with "
+              "its number (regions that are higher are drawn over lower ones). Heights are in mm above the print bed; "
+              "centre_mm is where the region sits, seen from above (x to the right, y to the back).\n\n"
            << "Regions:\n" << regions.dump(1) << "\n\nFilaments loaded:\n" << filaments.dump(1)
-           << "\n\nWhat the user wants: " << wish
+           << "\n\nWhat the user wants: " << (wish.empty() ? std::string("(see the user's message)") : wish)
            << "\n\nChoose a filament number for each region that should get one (0 leaves it in the base filament), and whether "
               "the colour should go all the way down through the model (\"full\") or only near its top (\"top\"). "
               "Reply with JSON only, no other text: "
               "{\"assignments\":[{\"region\":1,\"filament\":2,\"depth\":\"full\"}],\"note\":\"one short sentence for the user\"}";
+    return prompt.str();
+}
+
+void ColorByRegionDialog::note(const wxString& text)
+{
+    m_claude_note->SetLabel(text);
+    m_claude_note->Wrap(40 * wxGetApp().em_unit());
+    Layout();
+}
+
+// Reads Claude's JSON answer (from the API or pasted from a chat) into the region choices.
+void ColorByRegionDialog::use_answer(const std::string& text, const wxString& who)
+{
+    try {
+        const size_t a = text.find('{'), b = text.rfind('}');
+        if (a == std::string::npos || b == std::string::npos || b < a)
+            throw std::runtime_error("no JSON in the reply");
+        const nlohmann::json answer = nlohmann::json::parse(text.substr(a, b - a + 1));
+        int set = 0;
+        for (const auto& item : answer.at("assignments")) {
+            const int id = item.value("region", 0), fil = item.value("filament", 0);
+            for (size_t i = 0; i < m_regions.size(); ++i)
+                if (m_regions[i].id == id && fil >= 0 && fil <= int(m_filaments.size())) {
+                    m_filament_choice[i]->SetSelection(fil);
+                    if (m_depth_choice[i]->IsEnabled())
+                        m_depth_choice[i]->SetSelection(item.value("depth", std::string("full")) == "top" ? 1 : 0);
+                    ++set;
+                }
+        }
+        note(format_wxstr(_L("%1% set %2% regions. %3% Check them, then press Make parts."), who, set,
+                          wxString::FromUTF8(answer.value("note", std::string()))));
+    } catch (const std::exception& ex) {
+        BOOST_LOG_TRIVIAL(warning) << "GenOrca: unexpected answer from Claude: " << ex.what();
+        note(_L("Claude's answer could not be read. Copy Claude's whole reply (it should contain the JSON) and try again, or set the regions yourself."));
+    }
+    m_map->Refresh();
+}
+
+void ColorByRegionDialog::copy_for_claude()
+{
+    const std::string text = build_prompt(m_prompt->GetValue().ToUTF8().data());
+    if (wxTheClipboard->Open()) {
+        wxTheClipboard->SetData(new wxTextDataObject(wxString::FromUTF8(text)));
+        wxTheClipboard->Close();
+        note(_L("Copied. Paste it into a Claude chat; for a better answer also press Copy picture and paste that too."));
+    }
+}
+
+void ColorByRegionDialog::paste_answer()
+{
+    std::string text;
+    if (wxTheClipboard->Open()) {
+        if (wxTheClipboard->IsSupported(wxDF_UNICODETEXT) || wxTheClipboard->IsSupported(wxDF_TEXT)) {
+            wxTextDataObject data;
+            wxTheClipboard->GetData(data);
+            text = data.GetText().ToUTF8().data();
+        }
+        wxTheClipboard->Close();
+    }
+    if (text.empty()) {
+        note(_L("Nothing to paste. Copy Claude's reply first."));
+        return;
+    }
+    use_answer(text, _L("Claude"));
+}
+
+void ColorByRegionDialog::ask_claude()
+{
+    const std::string wish = m_prompt->GetValue().ToUTF8().data();
+    if (wish.empty()) {
+        note(_L("Describe the colours you want first."));
+        return;
+    }
+    std::string key;
+    if (!ensure_api_key(key))
+        return;
 
     const std::string png = map_png_base64();
     nlohmann::json    content = nlohmann::json::array();
     if (!png.empty())
         content.push_back({{"type", "image"}, {"source", {{"type", "base64"}, {"media_type", "image/png"}, {"data", png}}}});
-    content.push_back({{"type", "text"}, {"text", prompt.str()}});
+    content.push_back({{"type", "text"}, {"text", build_prompt(wish)}});
     const nlohmann::json request = {{"model", CLAUDE_MODEL}, {"max_tokens", 1500}, {"messages", {{{"role", "user"}, {"content", content}}}}};
 
     std::string reply, error;
@@ -452,40 +555,17 @@ void ColorByRegionDialog::ask_claude()
             .perform_sync();
     }
     if (reply.empty()) {
-        m_claude_note->SetLabel(format_wxstr(_L("Claude could not be reached: %1%"), error));
-        m_claude_note->Wrap(40 * wxGetApp().em_unit());
-        Layout();
+        note(format_wxstr(_L("Claude could not be reached: %1%\nYou can use Copy for Claude with a Claude chat instead."), error));
         return;
     }
+    std::string text;
     try {
-        std::string text;
         for (const auto& block : nlohmann::json::parse(reply).at("content"))
             if (block.value("type", "") == "text")
                 text += block.value("text", "");
-        const size_t a = text.find('{'), b = text.rfind('}');
-        if (a == std::string::npos || b == std::string::npos || b < a)
-            throw std::runtime_error("no JSON in the reply");
-        const nlohmann::json answer = nlohmann::json::parse(text.substr(a, b - a + 1));
-        int set = 0;
-        for (const auto& item : answer.at("assignments")) {
-            const int id = item.value("region", 0), fil = item.value("filament", 0);
-            for (size_t i = 0; i < m_regions.size(); ++i)
-                if (m_regions[i].id == id && fil >= 0 && fil <= int(m_filaments.size())) {
-                    m_filament_choice[i]->SetSelection(fil);
-                    if (m_depth_choice[i]->IsEnabled())
-                        m_depth_choice[i]->SetSelection(item.value("depth", std::string("full")) == "top" ? 1 : 0);
-                    ++set;
-                }
-        }
-        m_claude_note->SetLabel(format_wxstr(_L("Claude set %1% regions. %2% Check them, then press Make parts."), set,
-                                             wxString::FromUTF8(answer.value("note", std::string()))));
-    } catch (const std::exception& ex) {
-        BOOST_LOG_TRIVIAL(warning) << "GenOrca: unexpected reply from Claude: " << ex.what();
-        m_claude_note->SetLabel(_L("Claude's answer could not be read. Try again, or set the regions yourself."));
+    } catch (...) {
     }
-    m_claude_note->Wrap(40 * wxGetApp().em_unit());
-    m_map->Refresh();
-    Layout();
+    use_answer(text, _L("Claude"));
 }
 
 void ColorByRegionDialog::apply()
