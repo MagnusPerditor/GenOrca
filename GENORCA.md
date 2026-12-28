@@ -20,6 +20,10 @@ kept as a small set of changes on top of an Orca release tag. Current base: **Or
   Flow calibration and Time-lapse. They go to the printer as Snapmaker's slicer sends them
   (`SET_PRINT_EXTRUDER_MAP`, `SET_PRINT_USED_EXTRUDERS`, `SET_PRINT_PREFERENCES`) just before the upload.
   Code: `src/slic3r/GUI/GenOrcaU1SendDialog.cpp`, hooked in `Plater::send_gcode_legacy`.
+- **Printer connections from Orca.** On the first start, the printers regular OrcaSlicer is connected to
+  (its `local_machines` in `%APPDATA%\OrcaSlicer\OrcaSlicer.conf`: address, name, printer agent, access code,
+  and the last selected printer) are copied into GenOrca, so the Device tab and sending work right away.
+  Printers GenOrca already has are left alone; this happens once (`connections` in `genorca_seed.json`).
 - **Window title** says GenOrca.
 
 All of the code is in `src/slic3r/GUI/GenOrcaSeed.cpp` and `GenOrcaU1SendDialog.cpp`, a few lines in `GUI_App.cpp`, `Plater.cpp`,
