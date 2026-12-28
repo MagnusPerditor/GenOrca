@@ -4,6 +4,7 @@
 #include "libslic3r/Model.hpp"
 
 #include "GUI_Factories.hpp"
+#include "GenOrcaColorByRegion.hpp"
 #include "GUI_ObjectList.hpp"
 #include "GUI_App.hpp"
 #include "Shortcuts.hpp"
@@ -1423,6 +1424,11 @@ wxMenu* MenuFactory::append_menu_item_modify(wxMenu* menu, bool multi_selection,
             append_menu_item_simplify(sub_menu);
             // Mesh Smooth / Subdivision
             append_menu_item_smooth_mesh(sub_menu);
+            // GenOrca: colour regions of the model as solid parts
+            append_menu_item(sub_menu, wxID_ANY, _L("Color by region..."),
+                _L("Split the model into regions by its shape and give each a filament, all the way through"),
+                [](wxCommandEvent&) { genorca::open_color_by_region(); }, "", menu,
+                []() { return plater()->can_simplify(); }, m_parent);
             sub_menu->AppendSeparator();
         }
         // Object Repair

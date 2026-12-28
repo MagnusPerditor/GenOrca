@@ -248,6 +248,10 @@ set(SLIC3R_GUI_SOURCES
     GUI/GenOrcaSeed.hpp
     GUI/GenOrcaU1SendDialog.cpp
     GUI/GenOrcaU1SendDialog.hpp
+    GUI/GenOrcaRegions.cpp
+    GUI/GenOrcaRegions.hpp
+    GUI/GenOrcaColorByRegion.cpp
+    GUI/GenOrcaColorByRegion.hpp
     GUI/GUI_App.hpp
     GUI/GUI_AuxiliaryList.cpp
     GUI/GUI_AuxiliaryList.hpp

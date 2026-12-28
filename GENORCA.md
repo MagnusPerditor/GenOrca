@@ -24,6 +24,13 @@ kept as a small set of changes on top of an Orca release tag. Current base: **Or
   (its `local_machines` in `%APPDATA%\OrcaSlicer\OrcaSlicer.conf`: address, name, printer agent, access code,
   and the last selected printer) are copied into GenOrca, so the Device tab and sending work right away.
   Printers GenOrca already has are left alone; this happens once (`connections` in `genorca_seed.json`).
+- **Color by region.** Right-click an object (or a part) > Color by region... finds regions from the model's
+  shape: flat tops at each height (a raised bow, a letter), sloped or curved tops, separate bodies, and optional
+  height bands. Each region gets a filament and becomes its own part, cut straight down through the model or only
+  to a set depth below its top, so the colour goes all the way through instead of the thin skin painting gives.
+  Optionally, Claude suggests the filaments from a description in words (Anthropic API key, kept in GenOrca's
+  settings; it gets a top-view picture of the numbered regions and their sizes and heights).
+  Code: `src/slic3r/GUI/GenOrcaRegions.cpp` (regions and cutting) and `GenOrcaColorByRegion.cpp` (dialog, Claude).
 - **Window title** says GenOrca.
 
 All of the code is in `src/slic3r/GUI/GenOrcaSeed.cpp` and `GenOrcaU1SendDialog.cpp`, a few lines in `GUI_App.cpp`, `Plater.cpp`,
