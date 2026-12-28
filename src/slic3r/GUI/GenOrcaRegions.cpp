@@ -5,6 +5,8 @@
 #include "libslic3r/Emboss.hpp"
 #include "libslic3r/MeshBoolean.hpp"
 
+#include <boost/log/trivial.hpp>
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -83,6 +85,35 @@ TriangleMesh extrude(const ExPolygons& footprint, double z0, double z1)
     if (its_volume(its) < 0)
         its_flip_triangles(its);
     return TriangleMesh(std::move(its));
+}
+
+// Cut `tool` out of `rest` and return the piece inside it. CGAL first; where it gives up (it uses inexact
+// constructions, which trip over faces that nearly coincide), mcut, as Orca's own Mesh boolean tool does.
+TriangleMesh cut_out(TriangleMesh& rest, const TriangleMesh& tool)
+{
+    try {
+        TriangleMesh inside = rest;
+        TriangleMesh outside = rest;
+        MeshBoolean::cgal::intersect(inside, tool);
+        MeshBoolean::cgal::minus(outside, tool);
+        rest = std::move(outside);
+        return inside;
+    } catch (const std::exception& ex) {
+        BOOST_LOG_TRIVIAL(info) << "GenOrca: CGAL could not cut a region (" << ex.what() << "), trying mcut";
+    }
+    auto merged = [](std::vector<TriangleMesh>& meshes) {
+        indexed_triangle_set its;
+        for (const TriangleMesh& m : meshes)
+            its_merge(its, m.its);
+        return TriangleMesh(std::move(its));
+    };
+    std::vector<TriangleMesh> inside, outside;
+    MeshBoolean::mcut::make_boolean(rest, tool, inside, "INTERSECTION");
+    MeshBoolean::mcut::make_boolean(rest, tool, outside, "A_NOT_B");
+    if (inside.empty() && outside.empty())
+        throw std::runtime_error("mesh boolean failed");
+    rest = merged(outside);
+    return merged(inside);
 }
 
 } // namespace
@@ -235,26 +266,49 @@ std::vector<ColoredPart> make_parts(const indexed_triangle_set&      its,
         return a.order != b.order ? a.order < b.order : a.region->z_top > b.region->z_top;
     });
 
-    rest = TriangleMesh(its);
     std::vector<ColoredPart> parts;
+    // Separate bodies need no cutting: a chosen body becomes a part as it is, the others stay together.
+    bool any_body = false;
+    for (const Job& job : jobs)
+        any_body |= job.region->kind == Region::Kind::Body;
+    if (any_body) {
+        indexed_triangle_set kept;
+        for (const Region& r : regions) {
+            if (r.kind != Region::Kind::Body)
+                continue;
+            auto job = std::find_if(jobs.begin(), jobs.end(), [&](const Job& j) { return j.region == &r; });
+            if (job != jobs.end())
+                parts.push_back({r.label, job->choice->filament, TriangleMesh(r.body)});
+            else
+                its_merge(kept, r.body);
+        }
+        rest = TriangleMesh(std::move(kept));
+    } else
+        rest = TriangleMesh(its);
+
+    // Cutting shapes stay clear of the model's own faces (a hair outside a region's walls, beyond the bottom and the
+    // top), so the boolean never meets faces lying exactly on each other.
+    const double clear = 0.02;
     try {
         for (const Job& job : jobs) {
             const Region& r = *job.region;
-            TriangleMesh  tool;
-            switch (r.kind) {
-            case Region::Kind::Body: tool = TriangleMesh(r.body); break;
-            case Region::Kind::Band: tool = extrude(r.footprint, r.z_bottom, r.z_top); break;
-            default: {
+            if (r.kind == Region::Kind::Body)
+                continue;
+            if (rest.empty())
+                break;
+            TriangleMesh tool;
+            if (r.kind == Region::Kind::Band) {
+                const double z0 = r.z_bottom <= zmin + 1e-3 ? double(zmin) - 1. : r.z_bottom;
+                const double z1 = r.z_top >= zmax - 1e-3 ? double(zmax) + 1. : r.z_top;
+                tool            = extrude(r.footprint, z0, z1);
+            } else {
                 // Straight down through the model, or a set depth below the region's own surface.
                 const double z0 = job.choice->depth > 0 ? r.z_bottom - job.choice->depth : double(zmin) - 1.;
-                tool            = extrude(r.footprint, z0, r.z_top + 0.05);
+                tool            = extrude(offset_ex(r.footprint, float(clear / SCALING_FACTOR)), z0, r.z_top + 0.05);
             }
-            }
-            if (tool.empty() || rest.empty())
+            if (tool.empty())
                 continue;
-            TriangleMesh part = rest;
-            MeshBoolean::cgal::intersect(part, tool);
-            MeshBoolean::cgal::minus(rest, tool);
+            TriangleMesh part = cut_out(rest, tool);
             if (part.empty() || part.its.indices.size() < 4)
                 continue;
             parts.push_back({r.label, job.choice->filament, std::move(part)});
